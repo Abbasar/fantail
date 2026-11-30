@@ -16,11 +16,13 @@ import {
   Sparkles
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function CheckoutModal({ isOpen, onClose, onOrderPlaced }) {
   if (!isOpen) return null;
 
   const { cart, subtotal, discount, shippingFee, total, clearCart, formatPrice } = useCart();
+  const { user } = useAuth();
 
   const [step, setStep] = useState(1); // 1: Shipping, 2: Payment, 3: Completed
   const [loading, setLoading] = useState(false);
@@ -30,15 +32,30 @@ export default function CheckoutModal({ isOpen, onClose, onOrderPlaced }) {
 
   // Form State
   const [formData, setFormData] = useState({
-    customer_name: 'Tanvir Hossain',
-    customer_email: 'tanvir@fantail.clothing',
-    customer_phone: '+880 1711 000000',
-    shipping_address: 'House 42, Road 11, Block D, Banani',
-    city: 'Dhaka',
-    postal_code: '1213',
+    user_id: user?.id || null,
+    customer_name: user?.name || 'Tanvir Hossain',
+    customer_email: user?.email || 'tanvir@fantail.clothing',
+    customer_phone: user?.phone || '+880 1711 000000',
+    shipping_address: user?.address || 'House 42, Road 11, Block D, Banani',
+    city: user?.city || 'Dhaka',
+    postal_code: user?.postal_code || '1213',
     payment_method: 'bkash', // bkash, nagad, card, cod, bank
     notes: ''
   });
+
+  useEffect(() => {
+    if (user) {
+      setFormData(prev => ({
+        ...prev,
+        user_id: user.id,
+        customer_name: user.name || prev.customer_name,
+        customer_email: user.email || prev.customer_email,
+        customer_phone: user.phone || prev.customer_phone,
+        shipping_address: user.address || prev.shipping_address,
+        city: user.city || prev.city
+      }));
+    }
+  }, [user]);
 
   // Interactive Payment Gateway Details
   const [paymentDetails, setPaymentDetails] = useState({

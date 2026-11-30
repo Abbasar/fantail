@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import Navbar from './components/Navbar';
@@ -9,12 +10,15 @@ import WishlistDrawer from './components/WishlistDrawer';
 import CheckoutModal from './components/CheckoutModal';
 import OrderTrackingModal from './components/OrderTrackingModal';
 import AdminModal from './components/AdminModal';
+import AuthModal from './components/AuthModal';
+import CustomerPanel from './components/CustomerPanel';
 import LookbookSection from './components/LookbookSection';
 import Footer from './components/Footer';
 import { SAMPLE_PRODUCTS, SAMPLE_CATEGORIES } from './data/sampleProducts';
 import { Sparkles, SlidersHorizontal, ArrowUpDown, RefreshCw, Feather, ShieldCheck, Truck, RotateCcw } from 'lucide-react';
 
 function MainApp() {
+  const { isCustomerPanelOpen, setIsCustomerPanelOpen } = useAuth();
   const [products, setProducts] = useState(SAMPLE_PRODUCTS);
   const [categories, setCategories] = useState(SAMPLE_CATEGORIES);
   const [loading, setLoading] = useState(false);
@@ -385,16 +389,29 @@ function MainApp() {
         onClose={() => setIsAdminOpen(false)}
         onProductMutated={fetchProducts}
       />
+
+      <CustomerPanel
+        isOpen={isCustomerPanelOpen}
+        onClose={() => setIsCustomerPanelOpen(false)}
+        onOpenTracking={(ordId) => {
+          setTrackedOrderId(ordId);
+          setIsTrackingOpen(true);
+        }}
+      />
+
+      <AuthModal />
     </div>
   );
 }
 
 export default function App() {
   return (
-    <CartProvider>
-      <WishlistProvider>
-        <MainApp />
-      </WishlistProvider>
-    </CartProvider>
+    <AuthProvider>
+      <CartProvider>
+        <WishlistProvider>
+          <MainApp />
+        </WishlistProvider>
+      </CartProvider>
+    </AuthProvider>
   );
 }
