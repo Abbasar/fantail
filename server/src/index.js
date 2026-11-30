@@ -241,6 +241,8 @@ app.post('/api/orders', async (req, res) => {
       city,
       postal_code,
       payment_method,
+      payment_status,
+      transaction_id,
       total_amount,
       subtotal,
       shipping_fee,
@@ -256,11 +258,12 @@ app.post('/api/orders', async (req, res) => {
     // Generate readable order tracking code: FNT-XXXXXX
     const randomDigits = Math.floor(100000 + Math.random() * 900000);
     const orderId = `FNT-${randomDigits}`;
+    const finalTxId = transaction_id || `TXN-${Math.floor(10000000 + Math.random() * 90000000)}`;
 
     await pool.query(
       `INSERT INTO orders 
-       (id, customer_name, customer_email, customer_phone, shipping_address, city, postal_code, payment_method, total_amount, subtotal, shipping_fee, discount, status, items, notes) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (id, customer_name, customer_email, customer_phone, shipping_address, city, postal_code, payment_method, payment_status, transaction_id, total_amount, subtotal, shipping_fee, discount, status, items, notes) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         orderId,
         customer_name,
@@ -270,6 +273,8 @@ app.post('/api/orders', async (req, res) => {
         city,
         postal_code || '',
         payment_method || 'cod',
+        payment_status || (payment_method === 'cod' ? 'Pending (COD)' : 'Paid (Verified)'),
+        finalTxId,
         total_amount,
         subtotal,
         shipping_fee || 0,

@@ -68,6 +68,8 @@ export async function initDatabase() {
         city VARCHAR(100) NOT NULL,
         postal_code VARCHAR(50) NULL,
         payment_method VARCHAR(50) DEFAULT 'cod',
+        payment_status VARCHAR(50) DEFAULT 'Paid',
+        transaction_id VARCHAR(100) NULL,
         total_amount DECIMAL(10, 2) NOT NULL,
         subtotal DECIMAL(10, 2) NOT NULL,
         shipping_fee DECIMAL(10, 2) DEFAULT 0.00,
@@ -100,22 +102,18 @@ export async function initDatabase() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `);
 
-    // Check if we need to seed
-    const [existingCategories] = await connection.query('SELECT COUNT(*) as count FROM categories');
-    if (existingCategories[0].count === 0) {
-      console.log('🌱 Seeding initial fashion categories...');
-      for (const cat of categories) {
-        await connection.query(
-          'INSERT INTO categories (name, slug, description, image_url) VALUES (?, ?, ?, ?)',
-          [cat.name, cat.slug, cat.description, cat.image_url]
-        );
-      }
+    // Ensure categories are populated
+    for (const cat of categories) {
+      await connection.query(
+        'INSERT IGNORE INTO categories (name, slug, description, image_url) VALUES (?, ?, ?, ?)',
+        [cat.name, cat.slug, cat.description, cat.image_url]
+      );
     }
 
-    const [existingProducts] = await connection.query('SELECT COUNT(*) as count FROM products');
-    if (existingProducts[0].count === 0) {
-      console.log('🌱 Seeding initial fashion clothing products...');
-      for (const p of products) {
+    // Seed or update products
+    for (const p of products) {
+      const [existing] = await connection.query('SELECT id FROM products WHERE slug = ?', [p.slug]);
+      if (existing.length === 0) {
         await connection.query(
           `INSERT INTO products 
            (title, slug, category_slug, category_name, price, original_price, badge, material, description, images, colors, sizes, stock, rating, reviews_count) 
@@ -141,6 +139,7 @@ export async function initDatabase() {
       }
     }
 
+    // Seed reviews
     const [existingReviews] = await connection.query('SELECT COUNT(*) as count FROM reviews');
     if (existingReviews[0].count === 0) {
       for (const r of reviews) {
@@ -152,7 +151,7 @@ export async function initDatabase() {
     }
 
     connection.release();
-    console.log('✨ MySQL database tables ready & verified.');
+    console.log('✨ MySQL database tables ready & all 12 products synchronized.');
   } catch (error) {
     console.error('❌ Database initialization error:', error.message);
     throw error;

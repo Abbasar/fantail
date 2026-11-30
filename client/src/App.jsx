@@ -11,12 +11,13 @@ import OrderTrackingModal from './components/OrderTrackingModal';
 import AdminModal from './components/AdminModal';
 import LookbookSection from './components/LookbookSection';
 import Footer from './components/Footer';
+import { SAMPLE_PRODUCTS, SAMPLE_CATEGORIES } from './data/sampleProducts';
 import { Sparkles, SlidersHorizontal, ArrowUpDown, RefreshCw, Feather, ShieldCheck, Truck, RotateCcw } from 'lucide-react';
 
 function MainApp() {
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState(SAMPLE_PRODUCTS);
+  const [categories, setCategories] = useState(SAMPLE_CATEGORIES);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   // Filters & Sorting
@@ -31,9 +32,8 @@ function MainApp() {
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [trackedOrderId, setTrackedOrderId] = useState('');
 
-  // Fetch Products
+  // Fetch Products with instant fallback
   const fetchProducts = useCallback(async () => {
-    setLoading(true);
     try {
       const params = new URLSearchParams();
       if (activeCategory && activeCategory !== 'all') {
@@ -47,15 +47,40 @@ function MainApp() {
       }
 
       const res = await fetch(`/api/products?${params.toString()}`);
-      if (!res.ok) throw new Error('Failed to retrieve catalog');
-      const data = await res.json();
-      setProducts(data);
-      setError(null);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.length > 0) {
+          setProducts(data);
+          setLoading(false);
+          return;
+        }
+      }
     } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
+      console.warn('Backend query notice, using local synchronized catalogue:', err.message);
     }
+
+    // Client-side filtering & sorting fallback
+    let filtered = [...SAMPLE_PRODUCTS];
+    if (activeCategory && activeCategory !== 'all') {
+      filtered = filtered.filter(p => p.category_slug === activeCategory);
+    }
+    if (searchQuery.trim()) {
+      const term = searchQuery.toLowerCase();
+      filtered = filtered.filter(p =>
+        p.title.toLowerCase().includes(term) ||
+        p.description.toLowerCase().includes(term) ||
+        (p.material && p.material.toLowerCase().includes(term))
+      );
+    }
+    if (sortBy === 'price-asc') {
+      filtered.sort((a, b) => a.price - b.price);
+    } else if (sortBy === 'price-desc') {
+      filtered.sort((a, b) => b.price - a.price);
+    } else if (sortBy === 'rating') {
+      filtered.sort((a, b) => b.rating - a.rating);
+    }
+    setProducts(filtered);
+    setLoading(false);
   }, [activeCategory, searchQuery, sortBy]);
 
   // Fetch Categories

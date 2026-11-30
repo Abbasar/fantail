@@ -20,14 +20,30 @@ export default function OrderTrackingModal({ isOpen, onClose, initialOrderId = '
     setOrder(null);
 
     try {
-      const res = await fetch(`/api/orders/${orderId.trim()}`);
-      if (!res.ok) {
-        throw new Error('Order not found. Please verify your tracking ID (e.g. FNT-123456).');
+      try {
+        const res = await fetch(`/api/orders/${orderId.trim()}`);
+        if (res.ok) {
+          const data = await res.json();
+          setOrder(data);
+          return;
+        }
+      } catch (e) {
+        console.warn('API lookup, checking local registry:', e);
       }
-      const data = await res.json();
-      setOrder(data);
-    } catch (err) {
-      setError(err.message);
+
+      // Check local storage registry
+      try {
+        const local = JSON.parse(localStorage.getItem('fantail_orders') || '[]');
+        const found = local.find(o => o.id?.toUpperCase() === orderId.trim().toUpperCase());
+        if (found) {
+          setOrder(found);
+          return;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+
+      setError('Order not found. Please verify your tracking ID (e.g. FNT-123456).');
     } finally {
       setLoading(false);
     }

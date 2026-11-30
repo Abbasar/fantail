@@ -210,7 +210,7 @@ export const products = [
     category_name: "Trousers & Bottoms",
     price: 95.00,
     original_price: null,
-    badge: null,
+    badge: "POPULAR",
     material: "100% Pre-washed European Flax",
     description: "An elasticated waistband with internal woven cotton drawstring. Straight leg with a clean cuff, casual yet effortlessly sophisticated for warm climates.",
     images: [
@@ -225,6 +225,99 @@ export const products = [
     stock: 35,
     rating: 4.6,
     reviews_count: 14
+  },
+  {
+    title: "Brushed Alpaca V-Neck Cardigan",
+    slug: "brushed-alpaca-v-neck-cardigan",
+    category_slug: "knitwear",
+    category_name: "Knitwear & Sweaters",
+    price: 155.00,
+    original_price: 180.00,
+    badge: "NEW",
+    material: "60% Baby Alpaca, 30% Polyamide, 10% Wool",
+    description: "Ultra-soft brushed cardigan with genuine horn buttons and dropped shoulders. Feathery lightweight yet exceptionally warm.",
+    images: [
+      "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=900&q=80"
+    ],
+    colors: [
+      { name: "Heather Grey", hex: "#9E9E9E" },
+      { name: "Soft Cream", hex: "#F5F2EB" }
+    ],
+    sizes: ["S", "M", "L"],
+    stock: 16,
+    rating: 4.9,
+    reviews_count: 12
+  },
+  {
+    title: "Boxy Japanese Denim Overshirt",
+    slug: "boxy-japanese-denim-overshirt",
+    category_slug: "shirts",
+    category_name: "Shirts & Linen",
+    price: 120.00,
+    original_price: null,
+    badge: "LIMITED",
+    material: "12 oz Kuroki Mill Selvedge Denim",
+    description: "Unwashed raw indigo denim jacket-shirt with oversized chest patch pockets and matte metal snap buttons. Stiff at first, breaking in gracefully.",
+    images: [
+      "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=900&q=80"
+    ],
+    colors: [
+      { name: "Raw Indigo", hex: "#1A2536" },
+      { name: "Washed Stonewash", hex: "#6C829B" }
+    ],
+    sizes: ["S", "M", "L", "XL"],
+    stock: 20,
+    rating: 4.8,
+    reviews_count: 22
+  },
+  {
+    title: "Tailored Minimalist Chino Trousers",
+    slug: "tailored-minimalist-chino-trousers",
+    category_slug: "trousers",
+    category_name: "Trousers & Bottoms",
+    price: 110.00,
+    original_price: 130.00,
+    badge: "ESSENTIAL",
+    material: "98% Organic Pima Cotton Twill, 2% Elastane",
+    description: "Mid-rise, straight leg fit with minimal tonal stitching. Features concealed coin pocket and interior waistband curtain.",
+    images: [
+      "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1551854838-212c50b4c184?auto=format&fit=crop&w=900&q=80"
+    ],
+    colors: [
+      { name: "Khaki Stone", hex: "#C2B280" },
+      { name: "Olive Moss", hex: "#4E5743" },
+      { name: "Midnight Navy", hex: "#161E2E" }
+    ],
+    sizes: ["30", "32", "34", "36"],
+    stock: 45,
+    rating: 4.7,
+    reviews_count: 29
+  },
+  {
+    title: "Heavy Loopback French Terry Crewneck",
+    slug: "heavy-loopback-french-terry-crewneck",
+    category_slug: "essentials",
+    category_name: "Tees & Essentials",
+    price: 75.00,
+    original_price: null,
+    badge: "STAPLE",
+    material: "420 GSM Organic Combed French Terry Cotton",
+    description: "Constructed with vintage flatlock seams and thick 2x2 ribbed side gussets for free movement. Dense, luxurious weight.",
+    images: [
+      "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=900&q=80"
+    ],
+    colors: [
+      { name: "Mélange Grey", hex: "#D3D3D3" },
+      { name: "Pitch Black", hex: "#101010" }
+    ],
+    sizes: ["S", "M", "L", "XL"],
+    stock: 50,
+    rating: 4.9,
+    reviews_count: 41
   }
 ];
 
